@@ -1,0 +1,6 @@
+{
+  "name": "LOVE LINK",
+  "description": "Professional social connection and dating platform with AI matchmaker, live social rooms, and vibrant community.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

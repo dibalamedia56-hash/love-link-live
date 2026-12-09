@@ -1,0 +1,232 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "Public/community profile for LOVE LINK members separated by Youth (10-17) and Adult (18+) modes.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "username": { "type": "string", "maxLength": 50 },
+        "usernameLower": { "type": "string", "maxLength": 50 },
+        "role": { "type": "string", "enum": ["user", "admin"], "maxLength": 20 },
+        "accountMode": { "type": "string", "enum": ["youth", "adult"], "maxLength": 16 },
+        "age": { "type": "number" },
+        "country": { "type": "string", "maxLength": 100 },
+        "countryCode": { "type": "string", "maxLength": 12 },
+        "phoneLast4": { "type": "string", "maxLength": 8 },
+        "bio": { "type": "string", "maxLength": 500 },
+        "interests": { "type": "array" },
+        "avatar": { "type": "string", "maxLength": 500 },
+        "onlineStatus": { "type": "boolean" },
+        "isSuspended": { "type": "boolean" },
+        "phoneVerified": { "type": "boolean" },
+        "termsAcceptedAt": { "type": "string", "maxLength": 64 },
+        "guardianApprovalRequired": { "type": "boolean" },
+        "guardianContact": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid", "displayName", "username", "accountMode", "age", "country", "phoneVerified"]
+    },
+    "PrivateCredentials": {
+      "title": "Private Auth Credentials",
+      "description": "Owner-only salted PBKDF2 password hash and full E.164 phone number.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "phoneNumber": { "type": "string", "maxLength": 32 },
+        "dob": { "type": "string", "maxLength": 32 },
+        "passwordHash": { "type": "string", "maxLength": 256 },
+        "passwordSalt": { "type": "string", "maxLength": 128 },
+        "smsVerificationRequired": { "type": "boolean" },
+        "updatedAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid", "phoneNumber", "passwordHash", "passwordSalt"]
+    },
+    "PhoneRegistry": {
+      "title": "Phone Deduplication Registry",
+      "description": "SHA-256 hashed phone index preventing duplicate accounts with the same verified phone number.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "UsernameRegistry": {
+      "title": "Username Registry",
+      "description": "Unique lowercase username reservation.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["uid", "createdAt"]
+    },
+    "Connection": {
+      "title": "Connection Request",
+      "description": "Member-to-member connection request within the same age safety tier.",
+      "type": "object",
+      "properties": {
+        "senderUid": { "type": "string", "maxLength": 128 },
+        "receiverUid": { "type": "string", "maxLength": 128 },
+        "accountMode": { "type": "string", "enum": ["youth", "adult"], "maxLength": 16 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"], "maxLength": 20 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["senderUid", "receiverUid", "accountMode", "status", "createdAt"]
+    },
+    "Message": {
+      "title": "Private Message",
+      "description": "Real-time one-to-one private message.",
+      "type": "object",
+      "properties": {
+        "conversationId": { "type": "string", "maxLength": 260 },
+        "senderUid": { "type": "string", "maxLength": 128 },
+        "receiverUid": { "type": "string", "maxLength": 128 },
+        "text": { "type": "string", "maxLength": 1000 },
+        "reactions": { "type": "array" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["conversationId", "senderUid", "receiverUid", "text", "read", "createdAt"]
+    },
+    "Like": {
+      "title": "Profile Like",
+      "description": "Profile like between members.",
+      "type": "object",
+      "properties": {
+        "likerUid": { "type": "string", "maxLength": 128 },
+        "likedUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["likerUid", "likedUid", "createdAt"]
+    },
+    "Block": {
+      "title": "Blocked User",
+      "description": "User block record.",
+      "type": "object",
+      "properties": {
+        "blockerUid": { "type": "string", "maxLength": 128 },
+        "blockedUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["blockerUid", "blockedUid"]
+    },
+    "Report": {
+      "title": "User Report",
+      "description": "Safety and moderation report for admin review.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string", "maxLength": 128 },
+        "reportedUid": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "resolved"], "maxLength": 20 },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["reporterUid", "reportedUid", "reason", "status", "createdAt"]
+    },
+    "Notification": {
+      "title": "User Notification",
+      "description": "Activity notification for connections, messages, and live rooms.",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string", "maxLength": 128 },
+        "senderUid": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "maxLength": 40 },
+        "message": { "type": "string", "maxLength": 300 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["recipientUid", "senderUid", "type", "message", "read", "createdAt"]
+    },
+    "UserSettings": {
+      "title": "User Settings",
+      "description": "Persistent privacy, notification, and youth parental safety settings.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "privacyProfileVisible": { "type": "boolean" },
+        "notifyConnectionReqs": { "type": "boolean" },
+        "notifyMessages": { "type": "boolean" },
+        "notifyLiveInvites": { "type": "boolean" },
+        "notifyRoomActivity": { "type": "boolean" },
+        "strictContentFilter": { "type": "boolean" },
+        "requireGuardianApproval": { "type": "boolean" },
+        "parentalPinHash": { "type": "string", "maxLength": 256 }
+      },
+      "required": ["uid"]
+    },
+    "LiveRoom": {
+      "title": "LOVE LINK LIVE Room",
+      "description": "Real-time LiveKit room metadata isolated by Youth vs Adult audience mode.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 120 },
+        "hostName": { "type": "string", "maxLength": 100 },
+        "hostUid": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["host", "group"], "maxLength": 16 },
+        "audienceMode": { "type": "string", "enum": ["youth", "adult"], "maxLength": 16 },
+        "isPrivate": { "type": "boolean" },
+        "passcodeHash": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "maxLength": 60 },
+        "avatar": { "type": "string", "maxLength": 500 },
+        "participants": { "type": "array" },
+        "recentComments": { "type": "array" },
+        "recentReactions": { "type": "array" },
+        "createdAt": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["title", "hostUid", "type", "audienceMode", "isPrivate", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "Member profiles separated by Youth (10-17) and Adult (18+) modes"
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": "PrivateCredentials",
+      "description": "Owner-only password hash and private auth metadata"
+    },
+    "/phoneRegistry/{phoneHash}": {
+      "schema": "PhoneRegistry",
+      "description": "Hashed verified phone index to block duplicate accounts"
+    },
+    "/usernames/{usernameLower}": {
+      "schema": "UsernameRegistry",
+      "description": "Unique lowercase username index"
+    },
+    "/connections/{connectionId}": {
+      "schema": "Connection",
+      "description": "Connection requests"
+    },
+    "/messages/{messageId}": {
+      "schema": "Message",
+      "description": "One-to-one private messages"
+    },
+    "/likes/{likeId}": {
+      "schema": "Like",
+      "description": "Profile likes"
+    },
+    "/blocks/{blockId}": {
+      "schema": "Block",
+      "description": "Blocked user records"
+    },
+    "/reports/{reportId}": {
+      "schema": "Report",
+      "description": "Moderation reports"
+    },
+    "/notifications/{notificationId}": {
+      "schema": "Notification",
+      "description": "User notifications"
+    },
+    "/userSettings/{userId}": {
+      "schema": "UserSettings",
+      "description": "Persistent user settings and parental controls"
+    },
+    "/liveRooms/{roomId}": {
+      "schema": "LiveRoom",
+      "description": "LOVE LINK LIVE rooms"
+    }
+  }
+}

@@ -1,0 +1,241 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (request.auth.token.email == 'dibalamedia56@gmail.com' && request.auth.token.email_verified == true)
+      );
+    }
+
+    function hasProfile() {
+      return isSignedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function userAccountMode() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountMode;
+    }
+
+    function isNotSuspended() {
+      return !hasProfile() || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isSuspended != true;
+    }
+
+    // Connection test doc
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Admin registry (read-only by admins)
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isOwner(adminUid);
+    }
+
+    // Public/Community User Profiles with strict Youth (10-17) vs Adult (18+) isolation
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (
+        isOwner(userId) ||
+        isAdmin() ||
+        (hasProfile() && isNotSuspended() && resource.data.accountMode == userAccountMode())
+      );
+
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        (hasProfile() && isNotSuspended() && resource.data.accountMode == userAccountMode())
+      );
+
+      allow create: if isSignedIn() && isValidId(userId) && isOwner(userId)
+        && !exists(/databases/$(database)/documents/users/$(userId))
+        && request.resource.data.uid == request.auth.uid
+        && (
+          request.resource.data.role == 'user' ||
+          (isAdmin() && request.resource.data.role == 'admin')
+        )
+        && request.resource.data.isSuspended == false
+        && (request.resource.data.phoneVerified == true || isAdmin())
+        && request.resource.data.age is number
+        && request.resource.data.age >= 10
+        && request.resource.data.age <= 120
+        && (
+          (request.resource.data.age < 18 && request.resource.data.accountMode == 'youth') ||
+          (request.resource.data.age >= 18 && request.resource.data.accountMode == 'adult')
+        );
+
+      allow update: if isSignedIn() && isValidId(userId) && (
+        isAdmin() ||
+        (
+          isOwner(userId)
+          && request.resource.data.uid == resource.data.uid
+          && request.resource.data.role == resource.data.role
+          && request.resource.data.isSuspended == resource.data.isSuspended
+          && request.resource.data.accountMode == resource.data.accountMode
+          && request.resource.data.age == resource.data.age
+        )
+      );
+
+      allow delete: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+
+      // PII & Credential Isolation
+      match /private/{docId} {
+        allow get, create, update, delete: if isSignedIn() && isOwner(userId);
+      }
+    }
+
+    // Phone Deduplication Index (get only, no list scraping)
+    match /phoneRegistry/{phoneHash} {
+      allow get: if isSignedIn() && isValidId(phoneHash);
+      allow create: if isSignedIn() && isValidId(phoneHash)
+        && !exists(/databases/$(database)/documents/phoneRegistry/$(phoneHash))
+        && request.resource.data.uid == request.auth.uid;
+      allow delete: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
+    // Username Reservation (get only, no list scraping)
+    match /usernames/{usernameLower} {
+      allow get: if isValidId(usernameLower);
+      allow create: if isSignedIn() && isValidId(usernameLower)
+        && !exists(/databases/$(database)/documents/usernames/$(usernameLower))
+        && request.resource.data.uid == request.auth.uid;
+      allow delete: if isSignedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+
+    // Connection Requests (must match same age mode, immutable participants)
+    match /connections/{connectionId} {
+      allow get, list: if isSignedIn() && (
+        isAdmin() ||
+        resource.data.senderUid == request.auth.uid ||
+        resource.data.receiverUid == request.auth.uid
+      );
+      allow create: if isSignedIn() && isNotSuspended()
+        && request.resource.data.senderUid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && hasProfile()
+        && request.resource.data.accountMode == userAccountMode();
+      allow update: if isSignedIn() && (
+        isAdmin() ||
+        (
+          (resource.data.senderUid == request.auth.uid || resource.data.receiverUid == request.auth.uid)
+          && request.resource.data.senderUid == resource.data.senderUid
+          && request.resource.data.receiverUid == resource.data.receiverUid
+          && request.resource.data.accountMode == resource.data.accountMode
+          && request.resource.data.status in ['pending', 'accepted', 'rejected']
+        )
+      );
+      allow delete: if isSignedIn() && (
+        isAdmin() ||
+        resource.data.senderUid == request.auth.uid ||
+        resource.data.receiverUid == request.auth.uid
+      );
+    }
+
+    // One-to-One Private Messages (message body immutable after send)
+    match /messages/{messageId} {
+      allow get, list: if isSignedIn() && (
+        resource.data.senderUid == request.auth.uid ||
+        resource.data.receiverUid == request.auth.uid
+      );
+      allow create: if isSignedIn() && isNotSuspended()
+        && request.resource.data.senderUid == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 1000;
+      allow update: if isSignedIn() && (
+        resource.data.senderUid == request.auth.uid ||
+        resource.data.receiverUid == request.auth.uid
+      )
+        && request.resource.data.senderUid == resource.data.senderUid
+        && request.resource.data.receiverUid == resource.data.receiverUid
+        && request.resource.data.conversationId == resource.data.conversationId
+        && request.resource.data.text == resource.data.text;
+      allow delete: if isSignedIn() && (resource.data.senderUid == request.auth.uid || isAdmin());
+    }
+
+    // Profile Likes
+    match /likes/{likeId} {
+      allow get, list: if isSignedIn() && (
+        resource.data.likerUid == request.auth.uid ||
+        resource.data.likedUid == request.auth.uid
+      );
+      allow create: if isSignedIn() && isNotSuspended()
+        && request.resource.data.likerUid == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.likerUid == request.auth.uid;
+    }
+
+    // Blocked Users
+    match /blocks/{blockId} {
+      allow get, list: if isSignedIn() && resource.data.blockerUid == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.blockerUid == request.auth.uid;
+      allow delete: if isSignedIn() && resource.data.blockerUid == request.auth.uid;
+    }
+
+    // Moderation Reports
+    match /reports/{reportId} {
+      allow create: if isSignedIn()
+        && request.resource.data.reporterUid == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow get, list, update, delete: if isAdmin();
+    }
+
+    // Persistent Notifications (content immutable, recipient marks read)
+    match /notifications/{notificationId} {
+      allow get, list: if isSignedIn() && resource.data.recipientUid == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.senderUid == request.auth.uid;
+      allow update: if isSignedIn()
+        && resource.data.recipientUid == request.auth.uid
+        && request.resource.data.recipientUid == resource.data.recipientUid
+        && request.resource.data.senderUid == resource.data.senderUid
+        && request.resource.data.type == resource.data.type
+        && request.resource.data.message == resource.data.message;
+      allow delete: if isSignedIn() && resource.data.recipientUid == request.auth.uid;
+    }
+
+    // Persistent User Settings
+    match /userSettings/{userId} {
+      allow get, create, update, delete: if isSignedIn() && isOwner(userId);
+    }
+
+    // LOVE LINK LIVE Rooms (isolated by Youth vs Adult audienceMode, max 10 participants)
+    match /liveRooms/{roomId} {
+      allow get, list: if isSignedIn() && (
+        isAdmin() ||
+        (hasProfile() && isNotSuspended() && resource.data.audienceMode == userAccountMode())
+      );
+      allow create: if isSignedIn() && hasProfile() && isNotSuspended()
+        && request.resource.data.hostUid == request.auth.uid
+        && request.resource.data.audienceMode == userAccountMode()
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.participants is list
+        && request.resource.data.participants.size() <= 10;
+      allow update: if isSignedIn() && (
+        isAdmin() ||
+        (
+          hasProfile() && isNotSuspended()
+          && resource.data.audienceMode == userAccountMode()
+          && request.resource.data.hostUid == resource.data.hostUid
+          && request.resource.data.audienceMode == resource.data.audienceMode
+          && request.resource.data.participants is list
+          && request.resource.data.participants.size() <= 10
+        )
+      );
+      allow delete: if isSignedIn() && (isAdmin() || resource.data.hostUid == request.auth.uid);
+    }
+  }
+}
