@@ -8,6 +8,7 @@ import {
 } from '../firebase';
 import { UserProfile, ConnectionRequest, MessageItem } from '../types';
 import { filterYouthContent } from '../utils/crypto';
+import { resolveAssetUrl } from '../utils/assets';
 
 interface MessagesPageProps {
   currentUser: UserProfile;
@@ -321,7 +322,7 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({
                 >
                   <div className="relative shrink-0">
                     <img
-                      src={partner.avatar || '/src/assets/images/profile_avatar_1_1796823338867.jpg'}
+                      src={resolveAssetUrl(partner.avatar)}
                       alt={partner.displayName}
                       className="w-11 h-11 rounded-xl object-cover"
                       referrerPolicy="no-referrer"
@@ -357,7 +358,7 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({
                 <div className="px-5 py-3.5 border-b border-purple-500/20 flex items-center justify-between gap-3 bg-[#090710]">
                   <div className="flex items-center gap-3 min-w-0">
                     <img
-                      src={activePartner.avatar || '/src/assets/images/profile_avatar_1_1796823338867.jpg'}
+                      src={resolveAssetUrl(activePartner.avatar)}
                       alt={activePartner.displayName}
                       className="w-10 h-10 rounded-xl object-cover"
                       referrerPolicy="no-referrer"

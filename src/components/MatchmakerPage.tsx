@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Sparkles, ShieldCheck, HeartHandshake, Loader2, ArrowRight, AlertCircle } from 'lucide-react';
 import { auth, db, collection, query, where, limit, getDocs } from '../firebase';
 import { UserProfile } from '../types';
+import { apiUrl } from '../utils/assets';
 
 interface MatchmakerPageProps {
   currentUser: UserProfile;
@@ -86,7 +87,7 @@ export const MatchmakerPage: React.FC<MatchmakerPageProps> = ({ currentUser, onN
     setErrorMsg('');
     try {
       const headers = await getAuthHeaders();
-      const res = await fetch('/api/gemini/matchmaker', {
+      const res = await fetch(apiUrl('/api/gemini/matchmaker'), {
         method: 'POST',
         headers,
         body: JSON.stringify({
@@ -127,7 +128,7 @@ export const MatchmakerPage: React.FC<MatchmakerPageProps> = ({ currentUser, onN
     setErrorMsg('');
     try {
       const headers = await getAuthHeaders();
-      const res = await fetch('/api/gemini/quiz', {
+      const res = await fetch(apiUrl('/api/gemini/quiz'), {
         method: 'POST',
         headers,
         body: JSON.stringify({

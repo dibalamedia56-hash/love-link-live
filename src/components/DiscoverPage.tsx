@@ -8,6 +8,7 @@ import {
   handleFirestoreError, OperationType
 } from '../firebase';
 import { UserProfile, ConnectionRequest, LikeItem } from '../types';
+import { resolveAssetUrl } from '../utils/assets';
 
 interface DiscoverPageProps {
   currentUser: UserProfile;
@@ -337,7 +338,7 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({ currentUser, onOpenC
                   onClick={() => setViewedProfile(profile)}
                 >
                   <img
-                    src={profile.avatar || '/src/assets/images/profile_avatar_1_1796823338867.jpg'}
+                    src={resolveAssetUrl(profile.avatar)}
                     alt={profile.displayName}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     referrerPolicy="no-referrer"
@@ -452,7 +453,7 @@ export const DiscoverPage: React.FC<DiscoverPageProps> = ({ currentUser, onOpenC
 
             <div className="flex items-center gap-4 border-b border-purple-500/20 pb-5">
               <img
-                src={viewedProfile.avatar || '/src/assets/images/profile_avatar_1_1796823338867.jpg'}
+                src={resolveAssetUrl(viewedProfile.avatar)}
                 alt={viewedProfile.displayName}
                 className="w-20 h-20 rounded-2xl object-cover border-2 border-purple-500/60"
                 referrerPolicy="no-referrer"

@@ -11,6 +11,7 @@ import {
 } from '../firebase';
 import { UserProfile, LiveRoomSession, LiveParticipant } from '../types';
 import { filterYouthContent, sha256Hex } from '../utils/crypto';
+import { ASSET_IMAGES, resolveAssetUrl, apiUrl } from '../utils/assets';
 
 interface LiveRoomsPageProps {
   currentUser: UserProfile;
@@ -185,7 +186,7 @@ export const LiveRoomsPage: React.FC<LiveRoomsPageProps> = ({ currentUser }) => 
         throw new Error('Authentication session expired. Please sign in again.');
       }
 
-      const res = await fetch('/api/livekit/token', {
+      const res = await fetch(apiUrl('/api/livekit/token'), {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -592,7 +593,7 @@ export const LiveRoomsPage: React.FC<LiveRoomsPageProps> = ({ currentUser }) => 
                     {!showVideoFeed && (
                       <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#0b0814]">
                         <img
-                          src={p.avatar || '/src/assets/images/profile_avatar_1_1796823338867.jpg'}
+                          src={resolveAssetUrl(p.avatar)}
                           alt={p.name}
                           className="w-16 h-16 rounded-2xl object-cover border border-purple-500/40"
                           referrerPolicy="no-referrer"
@@ -771,7 +772,7 @@ export const LiveRoomsPage: React.FC<LiveRoomsPageProps> = ({ currentUser }) => 
             >
               <div className="relative h-44 bg-[#090710]">
                 <img
-                  src="/src/assets/images/live_room_party_1796823338703.jpg"
+                  src={ASSET_IMAGES.liveRoomBanner}
                   alt={room.title}
                   className="w-full h-full object-cover opacity-80"
                   referrerPolicy="no-referrer"

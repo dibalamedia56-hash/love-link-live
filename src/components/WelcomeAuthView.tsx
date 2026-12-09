@@ -20,6 +20,7 @@ import {
   calculateAge, getAccountModeForAge, hashPassword, verifyPassword,
   normalizePhoneE164, phoneToSyntheticEmail, sha256Hex
 } from '../utils/crypto';
+import { ASSET_IMAGES } from '../utils/assets';
 
 interface WelcomeAuthViewProps {
   onAuthComplete: (profile: UserProfile) => void;
@@ -28,7 +29,7 @@ interface WelcomeAuthViewProps {
 type AuthScreen = 'welcome' | 'login' | 'signup' | 'forgot';
 
 const DEFAULT_COUNTRY = COUNTRIES.find((c) => c.iso === 'US') || COUNTRIES[0];
-const DEFAULT_AVATAR = '/src/assets/images/profile_avatar_1_1796823338867.jpg';
+const DEFAULT_AVATAR = ASSET_IMAGES.avatar1;
 
 export const WelcomeAuthView: React.FC<WelcomeAuthViewProps> = ({ onAuthComplete }) => {
   const [screen, setScreen] = useState<AuthScreen>('welcome');
@@ -704,7 +705,7 @@ export const WelcomeAuthView: React.FC<WelcomeAuthViewProps> = ({ onAuthComplete
             <div className="lg:col-span-5 flex flex-col gap-5">
               <div className="relative rounded-3xl overflow-hidden border border-purple-500/25 bg-[#100c1c] flex-1 min-h-[340px]">
                 <img
-                  src="/src/assets/images/hero_romance_banner_1796823338718.jpg"
+                  src={ASSET_IMAGES.heroBanner}
                   alt="LOVE LINK Connections"
                   className="w-full h-full object-cover min-h-[340px]"
                   referrerPolicy="no-referrer"

@@ -16,6 +16,7 @@ import { LiveRoomsPage } from './components/LiveRoomsPage';
 import { ProfileSettingsPage } from './components/ProfileSettingsPage';
 import { MatchmakerPage } from './components/MatchmakerPage';
 import { AdminDashboard } from './components/AdminDashboard';
+import { resolveAssetUrl } from './utils/assets';
 
 type AppTab = 'discover' | 'messages' | 'live' | 'matchmaker' | 'profile' | 'admin';
 
@@ -256,7 +257,7 @@ export default function App() {
               }`}
             >
               <img
-                src={userProfile.avatar || '/src/assets/images/profile_avatar_1_1796823338867.jpg'}
+                src={resolveAssetUrl(userProfile.avatar)}
                 alt={userProfile.displayName}
                 className="w-6 h-6 rounded-lg object-cover"
                 referrerPolicy="no-referrer"

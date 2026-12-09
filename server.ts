@@ -119,6 +119,26 @@ async function startServer() {
   const app = express();
   app.use(express.json({ limit: '256kb' }));
 
+  const allowedOrigins = new Set<string>([
+    'https://dibalamedia56-hash.github.io',
+    ...(process.env.APP_URL ? [process.env.APP_URL.replace(/\/+$/, '')] : []),
+  ]);
+
+  app.use('/api', (req, res, next) => {
+    const origin = req.headers.origin;
+    if (origin && allowedOrigins.has(origin.replace(/\/+$/, ''))) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+    }
+    if (req.method === 'OPTIONS') {
+      res.status(204).end();
+      return;
+    }
+    next();
+  });
+
   // Health Check
   app.get('/api/health', (_req, res) => {
     const livekitReady =

@@ -14,6 +14,7 @@ import {
 import { COUNTRIES } from '../data/countries';
 import { CountrySelector } from './CountrySelector';
 import { filterYouthContent, hashPassword, verifyPassword, sha256Hex } from '../utils/crypto';
+import { PRESET_AVATARS, resolveAssetUrl } from '../utils/assets';
 
 interface ProfileSettingsPageProps {
   currentUser: UserProfile;
@@ -23,13 +24,6 @@ interface ProfileSettingsPageProps {
   onLoggedOut: () => void;
   onOpenChat: (targetUid: string) => void;
 }
-
-const PRESET_AVATARS = [
-  '/src/assets/images/profile_avatar_1_1796823338867.jpg',
-  '/src/assets/images/profile_avatar_2_1796823338646.jpg',
-  '/src/assets/images/profile_avatar_3_1796823338325.jpg',
-  '/src/assets/images/profile_avatar_4_1796823338401.jpg',
-];
 
 export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
   currentUser,
@@ -508,7 +502,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
         >
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 border-b border-purple-500/15 pb-6">
             <img
-              src={avatar || PRESET_AVATARS[0]}
+              src={resolveAssetUrl(avatar)}
               alt={displayName}
               className="w-24 h-24 rounded-2xl object-cover border-2 border-purple-500/60"
               referrerPolicy="no-referrer"
@@ -650,7 +644,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <img
-                        src={user?.avatar || PRESET_AVATARS[0]}
+                        src={resolveAssetUrl(user?.avatar)}
                         alt={user?.displayName || 'Member'}
                         className="w-11 h-11 rounded-xl object-cover"
                         referrerPolicy="no-referrer"
@@ -701,7 +695,7 @@ export const ProfileSettingsPage: React.FC<ProfileSettingsPageProps> = ({
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <img
-                        src={u.avatar || PRESET_AVATARS[0]}
+                        src={resolveAssetUrl(u.avatar)}
                         alt={u.displayName}
                         className="w-11 h-11 rounded-xl object-cover"
                         referrerPolicy="no-referrer"
